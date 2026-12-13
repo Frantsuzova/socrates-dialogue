@@ -1,0 +1,10 @@
+*.zip
+*.pyc
+__pycache__/
+.git/
+.github/
+.env
+.env.*
+!.env.example
+attestation/
+test_*.py
