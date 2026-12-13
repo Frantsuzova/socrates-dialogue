@@ -1,0 +1,25 @@
+name: Publish Socrates Docker image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Yandex Cloud Registry
+        env:
+          REGISTRY_API_KEY: ${{ secrets.YC_REGISTRY_PUSH_KEY }}
+        run: |
+          test -n "$REGISTRY_API_KEY" || (echo 'Missing YC_REGISTRY_PUSH_KEY' && exit 1)
+          echo "$REGISTRY_API_KEY" | docker login registry.yandexcloud.net --username api_key --password-stdin
+      - name: Build and push
+        env:
+          REGISTRY_ID: ${{ vars.YC_REGISTRY_ID }}
+        run: |
+          test -n "$REGISTRY_ID" || (echo 'Missing YC_REGISTRY_ID' && exit 1)
+          IMAGE="registry.yandexcloud.net/${REGISTRY_ID}/socrates-web:${GITHUB_SHA}"
+          docker build --pull --tag "$IMAGE" .
+          docker push "$IMAGE"
+          echo "PUBLISHED_IMAGE=$IMAGE" >> "$GITHUB_STEP_SUMMARY"
