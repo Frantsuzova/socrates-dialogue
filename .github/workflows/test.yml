@@ -1,0 +1,28 @@
+name: Validate Socrates.Lab
+
+on:
+  push:
+    branches: [main, dialogue-v2]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run server and HTTP contract tests (mocked model)
+        run: python -m unittest -v test_mvp test_v04
+
+      - name: Check JavaScript syntax
+        run: node --check app.js
