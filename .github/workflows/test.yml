@@ -25,4 +25,6 @@ jobs:
         run: python -m unittest -v test_mvp test_v04
 
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check content.js
+          node --check app.js
