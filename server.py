@@ -811,15 +811,22 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             return self.send_json({"status": "ok"})
 
-        if path in ("/", "/index.html", "/app.js"):
-            filename = "app.js" if path == "/app.js" else "index.html"
+        static_files = {
+            "/": ("index.html", "text/html; charset=utf-8"),
+            "/index.html": ("index.html", "text/html; charset=utf-8"),
+            "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+            "/content.js": ("content.js", "text/javascript; charset=utf-8"),
+            "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+            "/assets/hero.png": ("assets/hero.png", "image/png"),
+        }
+        if path in static_files:
+            filename, content_type = static_files[path]
             file_path = ROOT / filename
             try:
                 body = file_path.read_bytes()
             except OSError:
                 return self.send_json({"error": "Файл приложения временно недоступен.", "code": "STATIC_FILE_MISSING"}, 500)
 
-            content_type = "text/javascript; charset=utf-8" if filename.endswith(".js") else "text/html; charset=utf-8"
             self.send_response(200)
             self.send_header("Content-Type", content_type)
             self.send_header("Cache-Control", "no-store")

@@ -1,6 +1,5 @@
 'use strict';
 
-const D = JSON.parse(document.getElementById('payload').textContent);
 const STORAGE_KEY = 'socrates-v02-sessions';
 const ID_KEY = 'socrates-v02-id';
 const MAX_TURNS = 8;
@@ -760,9 +759,9 @@ function renderTeacher() {
         : '—';
 
     $('#teacherStats').innerHTML = `
-        <div><b>${allSessions.length}</b><small>Зарегистрированных диалогов</small></div>
-        <div><b>${studentIds.size}</b><small>Анонимных идентификаторов</small></div>
-        <div><b>${average}</b><small>Демо-индекс, 0–10</small></div>
+        <div><b>${allSessions.length}</b><small>Диалогов в сводке</small></div>
+        <div><b>${studentIds.size}</b><small>Кодов участников</small></div>
+        <div><b>${average}</b><small>Индекс полноты, 0–10</small></div>
         <div><b>${completed.filter((session) => !session.early).length}</b><small>Завершённых без досрочного выхода</small></div>
     `;
 

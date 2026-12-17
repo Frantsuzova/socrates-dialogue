@@ -1,4 +1,4 @@
-"""Socrates.Lab v2: dialogue state, retries, limits, and HTTP-contract tests."""
+"""Socrates.Lab: dialogue state, retries, limits, and HTTP-contract tests."""
 
 import concurrent.futures
 import json
@@ -202,9 +202,17 @@ class HttpApiTests(unittest.TestCase):
         self.assertEqual(error['code'], 'SESSION_EXPIRED')
 
     def test_static_index_and_app_are_reachable(self):
-        for path in ('/', '/app.js'):
+        static_files = {
+            '/': 'text/html',
+            '/app.js': 'text/javascript',
+            '/content.js': 'text/javascript',
+            '/styles.css': 'text/css',
+            '/assets/hero.png': 'image/png',
+        }
+        for path, content_type in static_files.items():
             with urllib.request.urlopen(self.base + path, timeout=5) as response:
                 self.assertEqual(response.status, 200)
+                self.assertEqual(response.headers.get_content_type(), content_type)
                 self.assertGreater(len(response.read()), 1000)
 
 
