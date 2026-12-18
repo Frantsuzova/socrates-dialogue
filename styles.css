@@ -4693,3 +4693,40 @@ footer {
 #topicName {
     margin-top: 8px;
 }
+
+/* Formative feedback */
+#feedbackBox {
+    scroll-margin-top: 24px;
+    overflow-wrap: anywhere;
+}
+
+#feedbackBox .feedback-content {
+    line-height: 1.65;
+}
+
+#feedbackBox .feedback-content h4 {
+    margin: 20px 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #325c4a;
+}
+
+#feedbackBox .feedback-content p {
+    margin: 0 0 12px;
+}
+
+#feedbackBox .feedback-content ul,
+#feedbackBox .feedback-content ol {
+    margin: 8px 0 16px;
+    padding-left: 1.5em;
+}
+
+#feedbackBox .feedback-content li {
+    margin: 6px 0;
+}
+
+#feedbackBox .feedback-note {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid #cadfd6;
+}

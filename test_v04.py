@@ -114,6 +114,22 @@ class DialogueTests(unittest.TestCase):
     def test_finish_requires_student_message(self):
         self.assert_code('EMPTY_SESSION', server.finish_session, self.start())
 
+    def test_feedback_policy_requires_evidence_and_readable_format(self):
+        sid = self.start()
+        server.send_student_message(sid, 'Культура меняется вместе с обществом.', 'request-0001')
+        server.SESSIONS[sid]['mode'] = 'live'
+        feedback = '### Ваша позиция\nКультура меняется вместе с обществом.\n\n- **Рефлексия** — не оценивалось.'
+        with patch.object(server, 'query_model', return_value=feedback) as model:
+            result = server.finish_session(sid)
+
+        instructions = model.call_args.args[0][0]['content']
+        self.assertIn('не оценивалось', instructions)
+        self.assertIn('Не приписывай студенту', instructions)
+        self.assertIn('Не используй таблицы и HTML', instructions)
+        self.assertIn('каждый пункт списка', instructions)
+        self.assertEqual(result['messages'][-1]['text'], feedback)
+        self.assertEqual(result['messages'][-1]['kind'], 'feedback')
+
     def test_reverse_round_requires_finish_then_four_questions(self):
         sid = self.start()
         self.assert_code('SESSION_NOT_FINISHED', server.reverse_turn, sid, 'Почему?', 'reverse-0001')

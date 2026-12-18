@@ -597,6 +597,81 @@ function feedbackFallback() {
     return 'Беседа завершена. В демонстрационном режиме подробный разбор аргументов языковой моделью недоступен. Попробуйте пройти тему в режиме AI Studio, чтобы получить содержательную обратную связь.';
 }
 
+// Model output is untrusted text. Render only a small Markdown subset using DOM nodes.
+function appendFeedbackInline(parent, text) {
+    const pattern = /\*\*([^*\n]+)\*\*|__([^_\n]+)__/g;
+    let offset = 0;
+
+    for (const match of text.matchAll(pattern)) {
+        parent.append(document.createTextNode(text.slice(offset, match.index)));
+
+        const strong = document.createElement('strong');
+        strong.textContent = match[1] ?? match[2];
+        parent.append(strong);
+        offset = match.index + match[0].length;
+    }
+
+    parent.append(document.createTextNode(text.slice(offset)));
+}
+
+function renderFeedbackContent(text) {
+    const content = document.createElement('div');
+    content.className = 'feedback-content';
+
+    let list = null;
+    let paragraph = null;
+
+    for (const rawLine of text.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line) {
+            list = null;
+            paragraph = null;
+            continue;
+        }
+
+        const heading = line.match(/^#{1,6}\s+(.+)$/)
+            || line.match(/^\*\*([^*]+)\*\*$/)
+            || line.match(/^__([^_]+)__$/);
+        if (heading) {
+            list = null;
+            paragraph = null;
+
+            const title = document.createElement('h4');
+            appendFeedbackInline(title, heading[1]);
+            content.append(title);
+            continue;
+        }
+
+        const item = line.match(/^([-+*]|\d+[.)])\s+(.+)$/);
+        if (item) {
+            paragraph = null;
+            const tag = /^\d/.test(item[1]) ? 'ol' : 'ul';
+
+            if (!list || list.localName !== tag) {
+                list = document.createElement(tag);
+                content.append(list);
+            }
+
+            const li = document.createElement('li');
+            appendFeedbackInline(li, item[2]);
+            list.append(li);
+            continue;
+        }
+
+        list = null;
+        if (!paragraph) {
+            paragraph = document.createElement('p');
+            content.append(paragraph);
+        } else {
+            paragraph.append(document.createElement('br'));
+        }
+
+        appendFeedbackInline(paragraph, line);
+    }
+
+    return content;
+}
+
 function renderFeedback(text) {
     const box = $('#feedbackBox');
     box.replaceChildren();
@@ -604,12 +679,11 @@ function renderFeedback(text) {
     const heading = document.createElement('h3');
     heading.textContent = 'Итог беседы';
 
-    const content = document.createElement('p');
-    content.textContent = text || feedbackFallback();
+    const content = renderFeedbackContent(String(text || feedbackFallback()));
 
     const note = document.createElement('p');
-    note.className = 'dim';
-    note.textContent = 'Обратная связь помогает проанализировать ход рассуждения и не является официальной оценкой.';
+    note.className = 'dim feedback-note';
+    note.textContent = 'Формирующая обратная связь. Не является академической оценкой.';
 
     box.append(heading, content, note);
     box.classList.remove('hidden');
@@ -658,7 +732,8 @@ async function finish(early = true) {
 
     renderFeedback(feedback);
     $('#reverseCta').classList.remove('hidden');
-    $('#reverseCta').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    toast('');
+    $('#feedbackBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
 
     setProgress();
     setControls();
