@@ -1,4 +1,4 @@
-"""Socrates.Lab v2: core contract, corpus, and AI-adapter tests.
+"""Socrates.Lab: core contract, corpus, and AI-adapter tests.
 
 Run: python3 -m unittest -v test_mvp test_v04
 Tests never call the real Yandex AI Studio service.

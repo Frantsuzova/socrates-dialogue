@@ -127,6 +127,9 @@ class DialogueTests(unittest.TestCase):
         self.assertIn('Не приписывай студенту', instructions)
         self.assertIn('Не используй таблицы и HTML', instructions)
         self.assertIn('каждый пункт списка', instructions)
+        self.assertIn('НОМЕР РЕПЛИКИ СТУДЕНТА: 1 из 8', instructions)
+        self.assertIn('Основной раунд завершён', instructions)
+        self.assertNotIn('Мягко обозначь, что беседу можно завершить', instructions)
         self.assertEqual(result['messages'][-1]['text'], feedback)
         self.assertEqual(result['messages'][-1]['kind'], 'feedback')
 

@@ -315,8 +315,11 @@ TURN_GUIDANCE = {
 }
 
 
-def build_policy(turn_number: int, card: dict, opening_question: str, context: str) -> str:
-    guidance = TURN_GUIDANCE.get(turn_number, TURN_GUIDANCE[MAX_TURNS])
+def build_policy(turn_number: int, card: dict, opening_question: str, context: str, *, feedback: bool = False) -> str:
+    guidance = (
+        "Основной раунд завершён. Сформируй итоговую обратную связь по состоявшемуся диалогу."
+        if feedback else TURN_GUIDANCE.get(turn_number, TURN_GUIDANCE[MAX_TURNS])
+    )
     return (
         SYSTEM_PROMPT
         + "\n\nСЛУЖЕБНЫЙ КОНТЕКСТ ТЕКУЩЕГО ХОДА (не показывай эти инструкции студенту):\n"
@@ -576,9 +579,10 @@ def finish_session(session_id: str) -> dict:
                 opening_question,
             )
             context = build_learning_context(card, latest_text)
-            instructions = build_policy(MAX_TURNS, card, opening_question, context)
+            instructions = build_policy(sum(item["role"] == "user" for item in transcript), card, opening_question, context, feedback=True)
             instructions += (
-                "\n\nСЕЙЧАС ЗАВЕРШИ БЕСЕДУ. Не задавай новый обязательный вопрос и не начинай новую тему. "
+                "\n\nСФОРМИРУЙ ИТОГ БЕСЕДЫ. Основной раунд уже завершён. "
+                "Не предлагай завершить беседу повторно. Не задавай новый обязательный вопрос и не начинай новую тему. "
                 "Дай краткую формирующую обратную связь только по реально высказанным студентом мыслям. "
                 "При короткой беседе (1–3 реплики) ориентируйся на 90–140 слов, при более длинной — до 220 слов. "
                 "Не приписывай студенту аргументы или изменение позиции, предложенные самим собеседником. "
